@@ -1,4 +1,4 @@
-# Agentic-Paper-RAG — 学术论文 RAG 知识问答平台
+# Agentic-Paper-RAG — 智能体式检索增强学术论文 RAG 知识问答平台
 
 > 自动爬取学术论文 PDF → 学术感知分块 + 知识图谱索引 → 引用式智能问答 → RAGAS 量化评估，全链路自建。
 
