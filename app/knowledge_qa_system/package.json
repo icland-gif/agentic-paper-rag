@@ -1,7 +1,7 @@
 {
-  "name": "ragcrawler-frontend",
+  "name": "agentic-paper-rag-frontend",
   "version": "2.0.0",
-  "description": "RAGCrawler Frontend Build Configuration",
+  "description": "Agentic-Paper-RAG Frontend Build Configuration",
   "type": "module",
   "scripts": {
     "dev": "vite",

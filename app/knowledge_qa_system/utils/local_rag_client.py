@@ -42,7 +42,7 @@ import tiktoken
 from dotenv import load_dotenv
 from openai import OpenAI
 
-# Load .env from project root (RAGCrawler/.env) first, then CWD .env as overrides.
+# Load .env from project root (app/.env) first, then CWD .env as overrides.
 # We must NOT rely on CWD because the Flask app runs from knowledge_qa_system/
 # which has a partial .env file missing timeout and Phase 1-4 settings.
 _project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -1663,7 +1663,7 @@ def _load_minirag_modules():
 
     candidates = [
         "minirag",
-        "RAGCrawler.minirag",
+        "agentic_paper_rag.minirag",
         "knowledge_qa_system.minirag",
     ]
     for pkg in candidates:

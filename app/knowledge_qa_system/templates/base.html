@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}RAGCrawler{% endblock %}</title>
+    <title>{% block title %}Agentic-Paper-RAG{% endblock %}</title>
     <!-- DNS/连接预取，加速CDN资源加载 -->
     <link rel="preconnect" href="https://cdn.bootcdn.net">
     <link rel="dns-prefetch" href="https://cdn.bootcdn.net">
@@ -22,7 +22,7 @@
     {% if request.endpoint in ['account.login', 'register.register_user'] %}
     <div class="logo-container">
         <img src="{{ url_for('static', filename='images/ahnu-logo.webp') }}" alt="安徽大学" class="university-logo-img" width="280" height="56">
-        <span class="system-title">| RAGCrawler</span>
+        <span class="system-title">| Agentic-Paper-RAG</span>
     </div>
     {% endif %}
     
@@ -43,7 +43,7 @@
                         <circle cx="12.2" cy="11.8" r="1.6" class="brand-core"></circle>
                     </svg>
                 </span>
-                <span>RAGCrawler</span>
+                <span>Agentic-Paper-RAG</span>
             </div>
             
             <ul class="sidebar-menu">
@@ -128,7 +128,7 @@
                             <circle cx="17.2" cy="15" r="2.1" class="brand-node"></circle>
                             <circle cx="12.2" cy="11.8" r="1.6" class="brand-core"></circle>
                         </svg>
-                    </span>RAGCrawler
+                    </span>Agentic-Paper-RAG
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
                     <span class="navbar-toggler-icon"></span>
@@ -155,7 +155,7 @@
             {% block content %}{% endblock %}
             
             <footer class="mt-5 py-4 text-center text-muted border-top">
-                <small>RAGCrawler</small>
+                <small>Agentic-Paper-RAG</small>
             </footer>
         </main>
     </div>

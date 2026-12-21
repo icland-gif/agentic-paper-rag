@@ -1,5 +1,5 @@
 /**
- * Shared utility functions for RAGCrawler.
+ * Shared utility functions for Agentic-Paper-RAG.
  * Loaded in base.html — available globally on all pages.
  * Also exposed via window.AppUtils for explicit access.
  */

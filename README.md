@@ -1,4 +1,4 @@
-# RAGCrawler — 学术论文 RAG 知识问答平台
+# Agentic-Paper-RAG — 学术论文 RAG 知识问答平台
 
 > 自动爬取学术论文 PDF → 学术感知分块 + 知识图谱索引 → 引用式智能问答 → RAGAS 量化评估，全链路自建。
 
@@ -120,31 +120,31 @@ flowchart TB
 ### 安装
 
 ```bash
-git clone https://github.com/icland-gif/RAGCrawler.git
-cd RAGCrawler
+git clone https://github.com/icland-gif/agentic-paper-rag.git
+cd agentic-paper-rag
 
 python -m venv .venv
 .venv\Scripts\activate        # Windows
 source .venv/bin/activate     # Linux / macOS
 
-pip install -r RAGCrawler/RAGCrawler/knowledge_qa_system/requirements.txt
+pip install -r app/knowledge_qa_system/requirements.txt
 ```
 
 ### 配置
 
 ```bash
-cd RAGCrawler/RAGCrawler
+cd app
 cp .env.example .env
 # 编辑 .env，填入你的 API Key、数据库连接等
 ```
 
-完整配置项说明见 [用户手册 · 第 6 章](RAGCrawler/docs/用户手册.md#6-配置参考)。
+完整配置项说明见 [用户手册 · 第 6 章](docs/用户手册.md#6-配置参考)。
 
 ### 启动
 
 ```bash
-# 在仓库的 RAGCrawler 目录下执行
-python RAGCrawler/knowledge_qa_system/app.py
+cd app
+python knowledge_qa_system/app.py
 ```
 
 访问 <http://localhost:8000>。首次登录使用 `admin` 账号（密码见 `knowledge_qa_system/data/users.json`，部署后请立即修改）。
@@ -152,7 +152,7 @@ python RAGCrawler/knowledge_qa_system/app.py
 ### 测试
 
 ```bash
-cd RAGCrawler/RAGCrawler/knowledge_qa_system
+cd app/knowledge_qa_system
 pytest tests/ -v
 ```
 
@@ -164,7 +164,7 @@ pytest tests/ -v
 4. **智能问答**：新建会话并绑定知识库，提问并查看带引用的回答
 5. **量化评估**：准备带 ground_truth 的测试题，运行 RAGAS 评估并查看报告
 
-详细步骤与界面说明见 [用户手册](RAGCrawler/docs/用户手册.md)。
+详细步骤与界面说明见 [用户手册](docs/用户手册.md)。
 
 ## 项目结构
 
@@ -172,19 +172,18 @@ pytest tests/ -v
 .
 ├── README.md
 ├── CLAUDE.md                       # 面向 AI 助手的项目说明
-├── RAGCrawler/
-│   ├── docs/
-│   │   └── 用户手册.md
-│   └── RAGCrawler/
-│       ├── crawler_module/         # 爬虫模块（spiders / 编排 / 调度 / 引擎注册）
-│       ├── knowledge_qa_system/    # Flask 主应用（api / utils / evaluation / templates / static / tests）
-│       ├── minirag/                # RAG 引擎（分块 / 图谱 / 混合检索 / 存储后端）
-│       └── .env.example            # 环境变量模板
+├── docs/
+│   └── 用户手册.md
+└── app/
+    ├── crawler_module/             # 爬虫模块（spiders / 编排 / 调度 / 引擎注册）
+    ├── knowledge_qa_system/        # Flask 主应用（api / utils / evaluation / templates / static / tests）
+    ├── minirag/                    # RAG 引擎（分块 / 图谱 / 混合检索 / 存储后端）
+    └── .env.example                # 环境变量模板
 ```
 
 ## 界面预览
 
-> 截图占位：建议将截图放入 `RAGCrawler/docs/screenshots/` 后替换下表路径
+> 截图占位：建议将截图放入 `docs/screenshots/` 后替换下表路径
 
 | 页面 | 说明 | 截图 |
 |------|------|------|
@@ -209,7 +208,7 @@ pytest tests/ -v
 
 ## 文档
 
-- [用户手册](RAGCrawler/docs/用户手册.md)：系统架构、功能详解、使用方法、配置参考、FAQ
+- [用户手册](docs/用户手册.md)：系统架构、功能详解、使用方法、配置参考、FAQ
 - 接口与路由速查：用户手册第 8 章附录
 
 ## 致谢

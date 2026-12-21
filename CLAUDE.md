@@ -6,24 +6,24 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 # Install dependencies
-pip install -r RAGCrawler/RAGCrawler/knowledge_qa_system/requirements.txt
+pip install -r app/knowledge_qa_system/requirements.txt
 
 # Run the Flask web app (serves on 0.0.0.0:8000)
-cd RAGCrawler && python RAGCrawler/knowledge_qa_system/app.py
+cd app && python knowledge_qa_system/app.py
 
 # Run all Python tests
-cd RAGCrawler/RAGCrawler/knowledge_qa_system && pytest tests/ -v
+cd app/knowledge_qa_system && pytest tests/ -v
 
 # Run a single test file
-cd RAGCrawler/RAGCrawler/knowledge_qa_system && pytest tests/test_database.py -v
+cd app/knowledge_qa_system && pytest tests/test_database.py -v
 
 # Run RAGAS evaluation on a dataset
-cd RAGCrawler/RAGCrawler/knowledge_qa_system && python evaluate_ragas.py <dataset_id>
+cd app/knowledge_qa_system && python evaluate_ragas.py <dataset_id>
 ```
 
 ## Architecture
 
-RAGCrawler is an academic paper RAG Q&A system with two main subpackages under `RAGCrawler/RAGCrawler/`:
+Agentic-Paper-RAG is an academic paper RAG Q&A system with two main subpackages under `app/`:
 
 **`knowledge_qa_system/`** — The Flask web application. Uses the app factory pattern: `create_app()` in `__init__.py` registers 11 Blueprints, sets up PostgreSQL tables, logging (RotatingFileHandler, 10MB × 10 files), gzip compression, Vite manifest-based asset loading (dev/prod), cache headers for static files, and error handlers (404, 413, 500). Entry point is `app.py` which calls `create_app()` and runs on port 8000.
 
@@ -62,7 +62,7 @@ MiniRAG supports three query modes: `naive` (vector-only), `light` (hybrid), `mi
 
 ## Configuration
 
-- **`.env`**: Located at `RAGCrawler/RAGCrawler/.env`. Sets LLM provider (`RAG_CHAT_PROVIDER`, `RAG_EMBEDDING_PROVIDER`), model names, API keys, base URLs, and context window limits. Never commit this file.
+- **`.env`**: Located at `app/.env`. Sets LLM provider (`RAG_CHAT_PROVIDER`, `RAG_EMBEDDING_PROVIDER`), model names, API keys, base URLs, and context window limits. Never commit this file.
 - **`config.py`**: Python dataclasses for `CrawlTaskConfig`, `CrawlerSpiderConfig`, `DataCleaningConfig`, `AppConfig`. The `Config` class reads env vars for database connection pools (PostgreSQL primary, MySQL fallback), Redis cache TTL, and Flask secret key. Auto-loads `.env` from multiple candidate paths.
 - **PostgreSQL** is the primary database (see `migrate_sqlite_to_pg.py` for migration from legacy SQLite, `migrate_to_sqlite.py` for reverse migration). Connection pooling via `pg_pool.py`.
 

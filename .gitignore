@@ -47,10 +47,10 @@ node_modules/
 npm-debug.log*
 
 # Runtime data (user data, indexes, vector stores, reports)
-RAGCrawler/RAGCrawler/knowledge_qa_system/data/
-RAGCrawler/RAGCrawler/data/
-RAGCrawler/RAGCrawler/rag_storage/
-RAGCrawler/RAGCrawler/knowledge_qa_system/logs/
+app/knowledge_qa_system/data/
+app/data/
+app/rag_storage/
+app/knowledge_qa_system/logs/
 
 # Backups and temp files
 *.bak
