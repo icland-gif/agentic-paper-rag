@@ -1,8 +1,8 @@
 # Agentic-Paper-RAG — 智能体式检索增强学术论文 RAG 知识问答平台
 
-> 自动爬取学术论文 PDF → 学术感知分块 + 知识图谱索引 → 引用式智能问答 → RAGAS 量化评估，全链路自建。
+>不只是"一问一检索"的 RAG，而是会思考、会规划、会自我校验的 Agentic RAG：自主路由检索策略 → ReAct 多步推理 → 多智能体协作研判 → 引用溯源回答 → RAGAS 量化评估。
 
-面向科研文献场景的一站式问答系统：从 MDPI、Nature、Europe PMC、RSC 等来源爬取论文，构建向量索引与知识图谱，提供带引用来源的多轮问答，并内置 RAGAS 评估闭环用于量化迭代。
+面向科研文献场景的智能体式知识问答平台。系统从 MDPI、Nature、Europe PMC、RSC 等来源自动爬取论文，经学术感知分块与知识图谱索引入库；提问时由 QueryRouter 依据问题意图与复杂度自主选择检索模式（naive / light / mini），结合历史补全、查询分解、HyDE 三种查询改写；复杂问题进入基于 LangGraph 的 ReAct Agent 多步推理——自主决定检索关键词、迭代检索与精读文献，并可由 Supervisor 驱动的多智能体协作（Methodologist / Experiment Analyst / Theorist 三路并行调研，Critic 交叉验证）完成深度研判；生成后经答案忠实性校验与自动修正，所有回答附带引用来源。检索侧以 BM25 + 稠密向量 + 关键词三路融合与 BGE-Reranker 精排为底座，全链路每层均有降级兜底，并以 RAGAS 五指标闭环持续量化迭代。化迭代。
 
 ## 功能特性
 
