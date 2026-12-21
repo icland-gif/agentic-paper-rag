@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}个人资料 - 知识问答系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="fas fa-id-card me-2"></i></h4>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-4 text-center mb-3 mb-md-0">
+                            <div class="profile-avatar mb-3 position-relative d-inline-block">
+                                <img src="https://ui-avatars.com/api/?name={{ user.username|urlencode }}&background=007AFF&color=fff&size=128" 
+                                     class="rounded-circle shadow-sm" 
+                                     width="128" height="128"
+                                     style="border: 4px solid rgba(255,255,255,0.8);">
+                                <button class="btn btn-sm btn-light position-absolute bottom-0 end-0 rounded-circle shadow-sm" 
+                                        style="width: 36px; height: 36px;"
+                                        id="changeAvatarBtn" title="更换头像">
+                                    <i class="fas fa-camera text-primary"></i>
+                                </button>
+                            </div>
+                            <h5 class="mb-1">{{ user.username }}</h5>
+                            <p class="text-muted small">{{ user.role or '普通用户' }}</p>
+                        </div>
+                        <div class="col-md-8">
+                            <form id="profileForm">
+                                <div class="mb-3">
+                                    <label for="username" class="form-label">用户名</label>
+                                    <input type="text" class="form-control" id="username" value="{{ user.username }}" readonly disabled>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="email" class="form-label">邮箱</label>
+                                        <input type="email" class="form-control" id="email" value="{{ user.email or '' }}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="fullName" class="form-label">姓名</label>
+                                        <input type="text" class="form-control" id="fullName" value="{{ user.full_name or '' }}">
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="bio" class="form-label">个人简介</label>
+                                    <textarea class="form-control" id="bio" rows="3" placeholder="写点什么介绍一下自己...">{{ user.bio or '' }}</textarea>
+                                </div>
+                                <div class="d-flex justify-content-end gap-2">
+                                    <button type="button" class="btn btn-secondary" id="changePasswordBtn">
+                                        <i class="fas fa-lock me-1"></i>修改密码
+                                    </button>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-1"></i>保存修改
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>账户信息</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center p-3 rounded bg-light">
+                                <div class="me-3 text-secondary">
+                                    <i class="fas fa-calendar-alt fa-2x"></i>
+                                </div>
+                                <div>
+                                    <div class="text-muted small">创建时间</div>
+                                    <div class="fw-medium">{{ user.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center p-3 rounded bg-light">
+                                <div class="me-3 text-secondary">
+                                    <i class="fas fa-clock fa-2x"></i>
+                                </div>
+                                <div>
+                                    <div class="text-muted small">最后登录</div>
+                                    <div class="fw-medium">{{ user.last_login.strftime('%Y-%m-%d %H:%M:%S') if user.last_login else '从未登录' }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center p-3 rounded bg-light">
+                                <div class="me-3 text-secondary">
+                                    <i class="fas fa-user-tag fa-2x"></i>
+                                </div>
+                                <div>
+                                    <div class="text-muted small">用户角色</div>
+                                    <div class="fw-medium">{{ user.role or '普通用户' }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center p-3 rounded bg-light">
+                                <div class="me-3 text-secondary">
+                                    <i class="fas fa-shield-alt fa-2x"></i>
+                                </div>
+                                <div>
+                                    <div class="text-muted small">账户状态</div>
+                                    <div><span class="badge bg-success rounded-pill">正常</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 修改密码模态窗口 -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1" aria-labelledby="changePasswordModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="changePasswordModalLabel">修改密码</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="passwordForm">
+                    <div class="mb-3">
+                        <label class="form-label">当前密码</label>
+                        <input type="password" class="form-control" id="currentPassword" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">新密码</label>
+                        <input type="password" class="form-control" id="newPassword" required minlength="6">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">确认新密码</label>
+                        <input type="password" class="form-control" id="confirmPassword" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" id="savePassword">保存修改</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for("static", filename="js/pages/profile.js") }}"></script>
+{% endblock %}

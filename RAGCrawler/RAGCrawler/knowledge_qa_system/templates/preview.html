@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}预览 - 知识问答系统{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-0 shadow-sm text-center p-5">
+            <div class="mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center bg-light rounded-circle" style="width: 80px; height: 80px;">
+                    <i class="fas fa-eye fa-3x text-primary"></i>
+                </div>
+            </div>
+            <h2 class="fw-bold mb-3">前端基座预览</h2>
+            <p class="text-secondary mb-4">此页面用于预览统一的导航、页脚与样式是否正常工作。</p>
+            <div>
+                <a class="btn btn-primary px-4 me-2" href="/index">
+                    <i class="fas fa-home me-2"></i>返回首页
+                </a>
+            </div>
+            <div class="mt-4 pt-4 border-top text-muted small">
+                预览仅供开发使用
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

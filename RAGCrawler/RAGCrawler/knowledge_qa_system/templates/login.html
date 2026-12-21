@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}登录 - RAGCrawler{% endblock %}
+
+{% block head %}
+<style>
+    /* CSS 渐变背景，替代 541KB 图片 */
+    html, body {
+        background: linear-gradient(135deg, #FAFAFD 0%, #EDEAFA 40%, #E0ECF7 100%) !important;
+        min-height: 100vh !important;
+    }
+
+    .login-card {
+        background: rgba(255, 255, 255, 0.65) !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        border: 1px solid rgba(91, 76, 255, 0.08) !important;
+        border-radius: 16px !important;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* 棱镜强调条 */
+    .login-card::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 12px;
+        bottom: 12px;
+        width: 4px;
+        border-radius: 999px;
+        background: linear-gradient(180deg, #5B4CFF, #0DA6B5);
+    }
+
+    .login-card .card-body {
+        background: transparent !important;
+    }
+
+    /* Logo 容器样式 */
+    .logo-container {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+    }
+    .university-logo-img {
+        width: 280px;
+        height: auto;
+    }
+    .system-title {
+        font-size: 28px;
+        color: #333;
+        font-weight: 600;
+        margin-left: 12px;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+        font-family: "Microsoft YaHei", "SimHei", sans-serif;
+    }
+
+    /* 登录表单样式 */
+    .login-form .form-floating > .form-control {
+        border-radius: 10px;
+        border: 1px solid #E5E4ED;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .login-form .form-floating > .form-control:focus {
+        border-color: #5B4CFF;
+        box-shadow: 0 0 0 3px rgba(91, 76, 255, 0.12);
+    }
+    .login-form .form-floating > label {
+        color: #8E8E98;
+    }
+
+    .btn-login {
+        background: linear-gradient(135deg, #5B4CFF, #4A3CE0) !important;
+        border: none !important;
+        border-radius: 10px !important;
+        font-weight: 600 !important;
+        transition: box-shadow 0.2s ease, transform 0.15s ease;
+    }
+    .btn-login:hover {
+        box-shadow: 0 4px 16px rgba(91, 76, 255, 0.3);
+        transform: translateY(-1px);
+    }
+    .btn-login:active {
+        transform: translateY(0);
+    }
+
+    .login-link {
+        color: #5B4CFF !important;
+        transition: color 0.2s ease;
+    }
+    .login-link:hover {
+        color: #4A3CE0 !important;
+    }
+
+    /* 响应式调整 */
+    @media (max-width: 768px) {
+        .logo-container {
+            position: relative;
+            top: 0;
+            left: 0;
+            justify-content: center;
+            padding: 16px 0;
+        }
+        .university-logo-img {
+            width: 200px;
+        }
+        .system-title {
+            font-size: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-end align-items-center" style="min-height: 100vh; padding-right: 10%;">
+    <div class="col-md-6 col-lg-5 col-xl-4">
+        <div class="card border-0 shadow-lg login-card">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold mb-2" style="letter-spacing: -0.02em;">欢迎回来</h2>
+                    <p class="text-secondary">请输入您的账号信息登录系统</p>
+                </div>
+                <form method="POST" action="/login" class="login-form">
+                    <div class="form-floating mb-3">
+                        <input type="text" class="form-control" id="username" name="account" placeholder="用户名" required>
+                        <label for="username">用户名</label>
+                    </div>
+                    <div class="form-floating mb-3">
+                        <input type="password" class="form-control" id="password" name="password" placeholder="密码" required>
+                        <label for="password">密码</label>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="remember" name="remember">
+                            <label class="form-check-label text-secondary" for="remember">记住我</label>
+                        </div>
+                        <a href="/forgot-password" class="text-decoration-none small login-link">忘记密码?</a>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-3 fw-bold btn-login" style="font-size: 1rem;">登录</button>
+                </form>
+                <div class="text-center mt-4 text-secondary">
+                    还没有账号? <a href="/register" class="text-decoration-none fw-bold login-link">立即注册</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{# login page doesn't need main.js but Bootstrap JS is in base.html #}
+{% endblock %}

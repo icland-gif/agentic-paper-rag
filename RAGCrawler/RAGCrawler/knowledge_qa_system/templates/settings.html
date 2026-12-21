@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+
+{% block title %}系统设置 - 知识问答系统{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for("static", filename="css/pages/settings.css") }}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="settings-shell">
+        <div class="settings-card">
+            <div class="settings-card-header">
+                <h4 class="settings-title"><i class="fas fa-sliders-h me-2"></i></h4>
+                <div class="settings-subtitle">统一管理模型参数与本地知识库检索能力</div>
+            </div>
+            <div class="settings-body">
+                <div class="mb-4">
+                    <div class="fw-bold mb-2">默认模型</div>
+                    <div class="settings-grid">
+                        <label class="settings-grid-label" for="keywordExtractModel">关键词提取模型</label>
+                        <select class="form-select form-select-sm" id="keywordExtractModel"></select>
+                        <button type="button" class="btn btn-outline-secondary btn-sm quick-set-btn" data-target="keywordExtractModel" data-model="qwen2.5-7b-instruct">推荐</button>
+                    </div>
+                    <div class="settings-grid">
+                        <label class="settings-grid-label" for="dataCleanModel">数据清洗模型</label>
+                        <select class="form-select form-select-sm" id="dataCleanModel"></select>
+                        <button type="button" class="btn btn-outline-secondary btn-sm quick-set-btn" data-target="dataCleanModel" data-model="deepseek-chat">推荐</button>
+                    </div>
+                    <div class="settings-grid">
+                        <label class="settings-grid-label" for="localRagChatModel">本地RAG Chat模型</label>
+                        <select class="form-select form-select-sm" id="localRagChatModel"></select>
+                        <button type="button" class="btn btn-outline-secondary btn-sm quick-set-btn" data-target="localRagChatModel" data-model="THUDM/GLM-4-9B-0414">推荐</button>
+                    </div>
+                    <div class="settings-grid">
+                        <label class="settings-grid-label" for="localRagChatProvider">本地RAG Chat供应商</label>
+                        <select class="form-select form-select-sm" id="localRagChatProvider"></select>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" id="openChatProviderConfigBtn">配置</button>
+                    </div>
+                    <div class="settings-grid">
+                        <label class="settings-grid-label" for="localRagEmbeddingModel">本地RAG Embedding模型</label>
+                        <select class="form-select form-select-sm" id="localRagEmbeddingModel"></select>
+                        <button type="button" class="btn btn-outline-secondary btn-sm quick-set-btn" data-target="localRagEmbeddingModel" data-model="BAAI/bge-m3">推荐</button>
+                    </div>
+                    <div class="settings-grid">
+                        <label class="settings-grid-label" for="localRagEmbeddingProvider">本地RAG Embedding供应商</label>
+                        <select class="form-select form-select-sm" id="localRagEmbeddingProvider"></select>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" id="openEmbeddingProviderConfigBtn">配置</button>
+                    </div>
+                    <div class="settings-grid">
+                        <label class="settings-grid-label" for="localRagRetrievalMode">本地RAG检索模式</label>
+                        <select class="form-select form-select-sm" id="localRagRetrievalMode">
+                            <option value="fallback">兜底召回</option>
+                            <option value="strict">严格匹配</option>
+                        </select>
+                        <button type="button" class="btn btn-outline-secondary btn-sm quick-set-btn" data-target="localRagRetrievalMode" data-model="fallback">推荐</button>
+                    </div>
+                    <div class="settings-grid">
+                        <label class="settings-grid-label" for="localRagRerankModel">本地RAG Rerank模型</label>
+                        <select class="form-select form-select-sm" id="localRagRerankModel"></select>
+                        <button type="button" class="btn btn-outline-secondary btn-sm quick-set-btn" data-target="localRagRerankModel" data-model="BAAI/bge-reranker-v2-m3">推荐</button>
+                    </div>
+                    <div class="settings-grid">
+                        <label class="settings-grid-label" for="localRagVlmModel">本地RAG VLM模型</label>
+                        <select class="form-select form-select-sm" id="localRagVlmModel"></select>
+                        <button type="button" class="btn btn-outline-secondary btn-sm quick-set-btn" data-target="localRagVlmModel" data-model="gpt-4o-mini">推荐</button>
+                    </div>
+                    <div class="settings-grid">
+                        <label class="settings-grid-label" for="localRagAsrModel">本地RAG ASR模型</label>
+                        <select class="form-select form-select-sm" id="localRagAsrModel"></select>
+                        <button type="button" class="btn btn-outline-secondary btn-sm quick-set-btn" data-target="localRagAsrModel" data-model="whisper-1">推荐</button>
+                    </div>
+                    <div class="settings-grid">
+                        <label class="settings-grid-label" for="localRagTtsModel">本地RAG TTS模型</label>
+                        <select class="form-select form-select-sm" id="localRagTtsModel"></select>
+                        <button type="button" class="btn btn-outline-secondary btn-sm quick-set-btn" data-target="localRagTtsModel" data-model="tts-1">推荐</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="fw-bold mb-2">本地存储说明</div>
+                    <div class="text-muted small">知识库与文件管理均保存在本地目录，无需配置外部知识库服务。</div>
+                </div>
+                <div class="runtime-usage">
+                    <div class="runtime-usage-title">
+                        <div class="fw-bold">真实模型使用情况</div>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" id="refreshRuntimeBtn">刷新</button>
+                    </div>
+                    <div class="runtime-usage-list" id="runtimeUsageList"></div>
+                </div>
+
+                <div class="settings-actions">
+                    <button type="button" class="btn btn-outline-secondary" id="testConnBtn"><i class="fas fa-database me-1"></i>检查本地知识库</button>
+                    <button type="button" class="btn btn-primary" id="saveSettingsBtn"><i class="fas fa-save me-1"></i>保存设置</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="settings-card">
+            <div class="settings-card-header">
+                <h5 class="mb-0 fw-bold"><i class="fas fa-layer-group me-2"></i>模型供应商</h5>
+            </div>
+            <div class="settings-body">
+                <input type="text" class="form-control provider-search mb-3" id="providerSearch" placeholder="搜索提供商或模型">
+                <div class="provider-section">
+                    <div class="provider-section-title">已添加</div>
+                    <div class="provider-list" id="activeProviderList"></div>
+                </div>
+                <div class="provider-section">
+                    <div class="provider-section-title">可添加</div>
+                    <div class="provider-list" id="providerList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="providerConfigModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="providerConfigTitle">配置供应商</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="providerConfigId">
+                <div class="mb-3">
+                    <label class="form-label">API Key</label>
+                    <input type="password" class="form-control" id="providerApiKey" placeholder="请输入 API Key">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Base URL（可选）</label>
+                    <input type="text" class="form-control" id="providerBaseUrl" placeholder="https://api.example.com/v1">
+                </div>
+                <div class="small text-muted" id="providerConfigHint"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-danger me-auto" id="deleteProviderConfigBtn">移除配置</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" id="saveProviderConfigBtn">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>window.RUNTIME_MODELS = {
+    keywordExtractModel: "{{ keyword_extract_model|default('', true)|e }}",
+    dataCleanModel: "{{ data_clean_model|default('', true)|e }}",
+    localRagChatModel: "{{ local_rag_chat_model|default('', true)|e }}",
+    localRagEmbeddingModel: "{{ local_rag_embedding_model|default('', true)|e }}",
+    localRagRerankModel: "{{ local_rag_rerank_model|default('', true)|e }}",
+    localRagVlmModel: "{{ local_rag_vlm_model|default('', true)|e }}",
+    localRagAsrModel: "{{ local_rag_asr_model|default('', true)|e }}",
+    localRagTtsModel: "{{ local_rag_tts_model|default('', true)|e }}",
+    localRagChatProvider: "{{ rag_chat_provider|default('openai', true)|e }}",
+    localRagEmbeddingProvider: "{{ rag_embedding_provider|default('openai', true)|e }}",
+    localRagRetrievalMode: "{{ local_rag_retrieval_mode|default('fallback', true)|e }}"
+};</script>
+<script src="{{ url_for("static", filename="js/pages/settings.js") }}"></script>
+{% endblock %}

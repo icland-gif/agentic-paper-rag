@@ -1,0 +1,73 @@
+:root {
+    --prism-from: #5B4CFF;
+    --prism-to: #D98B1A;
+}
+
+.stats-main-card {
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+}
+.stats-main-header {
+    border-bottom: 1px solid var(--border-color);
+    background: transparent;
+    padding: 16px 18px;
+}
+.stats-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.stats-subtitle {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+.stats-summary-card {
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--bg-primary);
+    box-shadow: var(--shadow-sm);
+}
+.stats-summary-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    margin: 0 auto 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-secondary);
+}
+.stats-chart-card {
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--bg-primary);
+}
+.stats-chart-card .card-header {
+    border-bottom: 1px solid var(--border-color);
+    background: transparent;
+}
+.stats-table-card {
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--bg-primary);
+}
+.stats-table-card .card-header {
+    border-bottom: 1px solid var(--border-color);
+    background: transparent;
+}
+.table-fixed {
+    table-layout: fixed;
+    width: 100%;
+}
+.table td, .table th {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+}

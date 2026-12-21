@@ -1,0 +1,277 @@
+"""
+OpenAI LLM Interface Module
+==========================
+
+This module provides interfaces for interacting with openai's language models,
+including text generation and embedding capabilities.
+
+Author: Lightrag team
+Created: 2024-01-24
+License: MIT License
+
+Copyright (c) 2024 Lightrag
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+Version: 1.0.0
+
+Change Log:
+- 1.0.0 (2024-01-24): Initial release
+    * Added async chat completion support
+    * Added embedding generation
+    * Added stream response capability
+
+Dependencies:
+    - openai
+    - httpx
+"""
+
+import os
+from typing import Union, AsyncIterator
+from openai import (
+    AsyncOpenAI,
+    APIConnectionError,
+    RateLimitError,
+    APITimeoutError,
+)
+from tenacity import (
+    retry,
+    stop_after_attempt,
+    wait_exponential,
+    retry_if_exception_type,
+)
+
+from minirag.utils import (
+    wrap_embedding_func_with_attrs,
+    locate_json_string_body_from_string,
+    logger,
+)
+
+import numpy as np
+import httpx
+
+# ── Shared client cache with timeout ───────────────────────────────────
+_CLIENT_CACHE: dict = {}
+_EMBED_CLIENT_CACHE: dict = {}
+
+_EMBED_TIMEOUT = httpx.Timeout(connect=10.0, read=30.0, write=10.0, pool=10.0)
+_CHAT_TIMEOUT = httpx.Timeout(connect=10.0, read=120.0, write=10.0, pool=10.0)
+
+
+def _get_cached_embed_client(base_url: str, api_key: str) -> AsyncOpenAI:
+    cache_key = f"{base_url or ''}|{api_key or ''}"
+    if cache_key not in _EMBED_CLIENT_CACHE:
+        _EMBED_CLIENT_CACHE[cache_key] = AsyncOpenAI(
+            base_url=base_url,
+            api_key=api_key,
+            timeout=_EMBED_TIMEOUT,
+            max_retries=0,
+        )
+    return _EMBED_CLIENT_CACHE[cache_key]
+
+
+def _get_cached_chat_client(base_url: str, api_key: str) -> AsyncOpenAI:
+    cache_key = f"{base_url or ''}|{api_key or ''}"
+    if cache_key not in _CLIENT_CACHE:
+        _CLIENT_CACHE[cache_key] = AsyncOpenAI(
+            base_url=base_url,
+            api_key=api_key,
+            timeout=_CHAT_TIMEOUT,
+            max_retries=0,
+        )
+    return _CLIENT_CACHE[cache_key]
+
+
+
+# ── Runtime dependency check ──────────────────────────────────────────
+import pipmaster as pm
+if not pm.is_installed("openai"):
+    pm.install("openai")
+
+from pydantic import BaseModel
+from typing import List
+
+# re-export logger for backward compat
+from minirag.utils import safe_unicode_decode, logger
+
+
+
+class GPTKeywordExtractionFormat(BaseModel):
+    high_level_keywords: List[str]
+    low_level_keywords: List[str]
+
+async def openai_complete_if_cache(
+    model,
+    prompt,
+    system_prompt=None,
+    history_messages=[],
+    base_url=None,
+    api_key=None,
+    **kwargs,
+) -> str:
+    if api_key:
+        os.environ["OPENAI_API_KEY"] = api_key
+    if base_url is None:
+        base_url = os.environ["OPENAI_API_BASE"]
+    openai_async_client = _get_cached_chat_client(base_url, api_key)
+    kwargs.pop("hashing_kv", None)
+    kwargs.pop("keyword_extraction", None)
+    messages = []
+    if system_prompt:
+        messages.append({"role": "system", "content": system_prompt})
+    messages.extend(history_messages)
+    messages.append({"role": "user", "content": prompt})
+
+    # 添加日志输出
+    logger.debug("===== Query Input to LLM =====")
+    logger.debug(f"Query: {prompt}")
+    logger.debug(f"System prompt: {system_prompt}")
+    logger.debug("Full context:")
+    if "response_format" in kwargs:
+        response = await openai_async_client.beta.chat.completions.parse(
+            model=model, messages=messages, **kwargs
+        )
+    else:
+        response = await openai_async_client.chat.completions.create(
+            model=model, messages=messages, **kwargs
+        )
+
+    if hasattr(response, "__aiter__"):
+
+        async def inner():
+            async for chunk in response:
+                content = chunk.choices[0].delta.content
+                if content is None:
+                    continue
+                if r"\u" in content:
+                    content = safe_unicode_decode(content.encode("utf-8"))
+                yield content
+
+        return inner()
+    else:
+        if not response or not hasattr(response, "choices") or not response.choices:
+            logger.error("No valid choices returned. Full response: %s", response)
+            return ""  # or raise a more specific exception
+        content = response.choices[0].message.content
+        if content is None:
+            logger.error("The message content is None. Full response: %s", response)
+            return ""
+        if r"\u" in content:
+            content = safe_unicode_decode(content.encode("utf-8"))
+        return content
+
+
+async def openai_complete(
+    prompt, system_prompt=None, history_messages=[], keyword_extraction=False, **kwargs
+) -> Union[str, AsyncIterator[str]]:
+    keyword_extraction = kwargs.pop("keyword_extraction", None)
+    if keyword_extraction:
+        kwargs["response_format"] = "json"
+    model_name = kwargs["hashing_kv"].global_config["llm_model_name"]
+    return await openai_complete_if_cache(
+        model_name,
+        prompt,
+        system_prompt=system_prompt,
+        history_messages=history_messages,
+        **kwargs,
+    )
+
+
+async def gpt_4o_complete(
+    prompt, system_prompt=None, history_messages=[], keyword_extraction=False, **kwargs
+) -> str:
+    keyword_extraction = kwargs.pop("keyword_extraction", None)
+    if keyword_extraction:
+        kwargs["response_format"] = GPTKeywordExtractionFormat
+    return await openai_complete_if_cache(
+        "gpt-4o",
+        prompt,
+        system_prompt=system_prompt,
+        history_messages=history_messages,
+        **kwargs,
+    )
+
+
+async def gpt_4o_mini_complete(
+    prompt, system_prompt=None, history_messages=[], keyword_extraction=False, **kwargs
+) -> str:
+    keyword_extraction = kwargs.pop("keyword_extraction", None)
+    if keyword_extraction:
+        kwargs["response_format"] = GPTKeywordExtractionFormat
+    return await openai_complete_if_cache(
+        "gpt-4o-mini",
+        prompt,
+        system_prompt=system_prompt,
+        history_messages=history_messages,
+        **kwargs,
+    )
+
+
+async def nvidia_openai_complete(
+    prompt, system_prompt=None, history_messages=[], keyword_extraction=False, **kwargs
+) -> str:
+    keyword_extraction = kwargs.pop("keyword_extraction", None)
+    result = await openai_complete_if_cache(
+        "nvidia/llama-3.1-nemotron-70b-instruct",  # context length 128k
+        prompt,
+        system_prompt=system_prompt,
+        history_messages=history_messages,
+        base_url="https://integrate.api.nvidia.com/v1",
+        **kwargs,
+    )
+    if keyword_extraction:  # TODO: use JSON API
+        return locate_json_string_body_from_string(result)
+    return result
+
+async def openrouter_openai_complete(
+    prompt, 
+    system_prompt=None, 
+    history_messages=[], 
+    keyword_extraction=False, 
+    api_key: str = None, 
+    **kwargs,
+) -> str:
+    if api_key:
+        os.environ["OPENROUTER_API_KEY"] = api_key
+
+    keyword_extraction = kwargs.pop("keyword_extraction", None)
+    result = await openai_complete_if_cache(
+        "google/gemini-2.0-flash-001",  # change accordingly
+        prompt,
+        system_prompt=system_prompt,
+        history_messages=history_messages,
+        base_url="https://openrouter.ai/api/v1",
+        api_key=api_key,
+        **kwargs,
+    )
+    if keyword_extraction:  # TODO: use JSON API
+        return locate_json_string_body_from_string(result)
+    return result
+
+@wrap_embedding_func_with_attrs(embedding_dim=1536, max_token_size=8192)
+@retry(
+    stop=stop_after_attempt(3),
+    wait=wait_exponential(multiplier=1, min=4, max=60),
+    retry=retry_if_exception_type(
+        (RateLimitError, APIConnectionError, APITimeoutError)
+    ),
+)
+async def openai_embed(
+    texts: list[str],
+    model: str = "text-embedding-3-small",
+    base_url: str = None,
+    api_key: str = None,
+) -> np.ndarray:
+    if api_key:
+        os.environ["OPENAI_API_KEY"] = api_key
+
+    openai_async_client = _get_cached_embed_client(base_url, api_key)
+    response = await openai_async_client.embeddings.create(
+        model=model, input=texts, encoding_format="float"
+    )
+    return np.array([dp.embedding for dp in response.data])

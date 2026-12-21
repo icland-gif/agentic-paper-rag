@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block title %}文件管理 - 知识问答系统{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for("static", filename="css/pages/files.css") }}">
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="kb-toolbar">
+                        <div class="kb-toolbar-left">
+                            <i class="fas fa-folder me-2 text-primary"></i>
+                        </div>
+                        <div class="kb-toolbar-right">
+                            <label class="kb-search mb-0">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="fileSearch" placeholder="搜索文件" oninput="applyFilters()">
+                            </label>
+                            <div class="add-file-wrap">
+                                <button class="btn btn-primary btn-sm" onclick="toggleAddMenu(event)"><i class="fas fa-plus me-1"></i>新增文件</button>
+                                <div class="add-file-menu" id="addFileMenu">
+                                    <button class="add-file-item" onclick="chooseUpload()"><i class="fas fa-upload me-2"></i>上传文件</button>
+                                    <button class="add-file-item" onclick="createFolder()"><i class="fas fa-folder-plus me-2"></i>新建文件夹</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="fileGrid" class="kb-grid">
+                        <div class="text-center text-muted py-5 w-100">
+                            <i class="fas fa-spinner fa-spin fa-2x mb-3 text-secondary"></i>
+                            <p>加载中...</p>
+                        </div>
+                    </div>
+
+                    <div class="file-footer">
+                        <div class="pagination-controls">
+
+                            <button class="btn btn-outline-secondary btn-sm" onclick="prevPage()"><i class="fas fa-chevron-left"></i></button>
+                            <span id="pageInfo" class="mx-2">1</span>
+                            <button class="btn btn-outline-secondary btn-sm" onclick="nextPage()"><i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 模态框保持不变 -->
+<input type="file" id="fileUploadInput" multiple class="d-none">
+<div class="detail-modal" id="fileDetailModal">
+    <div class="detail-modal-content">
+        <div class="detail-modal-header" style="display: flex; justify-content: flex-end; padding: 10px 15px; border-bottom: 1px solid var(--border-color);">
+            <button type="button" class="detail-close-btn" onclick="closeDetailModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="detail-modal-body" id="detailBody"></div>
+    </div>
+</div>
+<div class="detail-sub-modal" id="keywordModal">
+    <div class="detail-sub-modal-content">
+        <div class="detail-sub-modal-header">
+            <div class="detail-sub-modal-title">完整关键词</div>
+            <button type="button" class="detail-close-btn" onclick="closeKeywordModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="detail-sub-modal-body">
+            <div class="detail-keyword-full" id="keywordText"></div>
+        </div>
+    </div>
+</div>
+<div class="detail-sub-modal" id="subFileModal">
+    <div class="detail-sub-modal-content">
+        <div class="detail-sub-modal-header">
+            <div class="detail-sub-modal-title" id="subFileTitle">详细文件</div>
+            <button type="button" class="detail-close-btn" onclick="closeSubFilesModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="detail-sub-modal-body" id="subFileBody"></div>
+    </div>
+</div>
+<div class="detail-sub-modal" id="pdfPreviewModal">
+    <div class="detail-sub-modal-content" style="width: 980px;">
+        <div class="detail-sub-modal-header">
+            <div class="detail-sub-modal-title" id="pdfPreviewTitle">PDF预览</div>
+            <button type="button" class="detail-close-btn" onclick="closePdfPreviewModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="detail-sub-modal-body pdf-preview-body">
+            <iframe id="pdfPreviewFrame" class="pdf-preview-frame"></iframe>
+        </div>
+    </div>
+</div>
+<div class="detail-sub-modal" id="uploadKbModal">
+    <div class="detail-sub-modal-content" style="width: 520px;">
+        <div class="detail-sub-modal-header">
+            <div class="detail-sub-modal-title">上传至知识库</div>
+            <button type="button" class="detail-close-btn" onclick="closeUploadKbModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="detail-sub-modal-body">
+            <div class="mb-2 text-secondary small" id="uploadKbTargetText"></div>
+            <div class="mb-2">
+                <label class="form-label mb-1">选择知识库</label>
+                <select class="form-select form-select-sm" id="kbTargetSelect"></select>
+            </div>
+            <div class="mb-2 d-none" id="kbNewNameWrap">
+                <label class="form-label mb-1">新知识库名称</label>
+                <input type="text" class="form-control form-control-sm" id="kbNewNameInput" placeholder="请输入新知识库名称">
+            </div>
+            <div class="d-flex justify-content-end gap-2 mt-3">
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="closeUploadKbModal()">取消</button>
+                <button type="button" class="btn btn-primary btn-sm" id="kbUploadSubmitBtn" onclick="submitUploadKb()">确认上传</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="folder-modal" id="folderModal">
+    <div class="folder-modal-content">
+        <div class="folder-modal-header">新建文件夹</div>
+        <div class="folder-modal-body">
+            <input type="text" id="folderNameInput" class="folder-modal-input" placeholder="请输入一级目录名称">
+            <div id="folderNameError" class="folder-modal-error"></div>
+        </div>
+        <div class="folder-modal-footer">
+            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="closeFolderModal()">取消</button>
+            <button type="button" id="folderSubmitBtn" class="btn btn-primary btn-sm" onclick="submitCreateFolder()">确认</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for("static", filename="js/pages/files.js") }}"></script>
+{% endblock %}

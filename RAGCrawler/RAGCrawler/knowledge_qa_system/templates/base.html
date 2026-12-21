@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}RAGCrawler{% endblock %}</title>
+    <!-- DNS/连接预取，加速CDN资源加载 -->
+    <link rel="preconnect" href="https://cdn.bootcdn.net">
+    <link rel="dns-prefetch" href="https://cdn.bootcdn.net">
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+    <link rel="dns-prefetch" href="https://ui-avatars.com">
+    <!-- 样式：优先使用CDN，其次使用本地样式 -->
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+    <!-- 安徽大学logo，仅在登录和注册页面显示 -->
+    {% if request.endpoint in ['account.login', 'register.register_user'] %}
+    <div class="logo-container">
+        <img src="{{ url_for('static', filename='images/ahnu-logo.webp') }}" alt="安徽大学" class="university-logo-img" width="280" height="56">
+        <span class="system-title">| RAGCrawler</span>
+    </div>
+    {% endif %}
+    
+    <div class="container-fluid app-shell">
+        {% set show_nav = request.endpoint not in ['account.login', 'register.register_user'] %}
+        
+        {% if show_nav %}
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <span class="brand-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="9" class="brand-orbit"></circle>
+                        <path d="M7 8.8C8.3 7.3 10 6.5 12 6.5C15.6 6.5 18.5 9.4 18.5 13V16.5" class="brand-path"></path>
+                        <path d="M7.5 15.2C8.9 16.8 10.8 17.5 13 17.5C16.6 17.5 19.5 14.6 19.5 11V7.5" class="brand-path-soft"></path>
+                        <circle cx="7" cy="9" r="2.1" class="brand-node"></circle>
+                        <circle cx="17.2" cy="15" r="2.1" class="brand-node"></circle>
+                        <circle cx="12.2" cy="11.8" r="1.6" class="brand-core"></circle>
+                    </svg>
+                </span>
+                <span>RAGCrawler</span>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li>
+                    <a class="sidebar-link sidebar-link-icon {% if request.endpoint == 'main.index' or request.endpoint == 'main.main' %}active{% endif %}" href="/index" aria-label="首页">
+                        <i class="fas fa-home"></i>
+                    </a>
+                </li>
+                <li>
+                    <a class="sidebar-link {% if request.endpoint == 'gen.gen' %}active{% endif %}" href="/gen">
+                        关键词
+                    </a>
+                </li>
+                <li>
+                    <a class="sidebar-link {% if request.path == '/crawl' or request.path == '/crawl-v2' %}active{% endif %}" href="/crawl">
+                        论文
+                    </a>
+                </li>
+                <li>
+                    <a class="sidebar-link {% if request.endpoint == 'system.chat_page' %}active{% endif %}" href="/chat">
+                        聊天
+                    </a>
+                </li>
+                
+                <li class="sidebar-group-title">管理</li>
+                
+                <li>
+                    <a class="sidebar-link {% if request.endpoint == 'kman.keywords_manage' %}active{% endif %}" href="/keywords-manage">
+                        关键词
+                    </a>
+                </li>
+                <li>
+                    <a class="sidebar-link {% if request.endpoint == 'system.knowledge_base' %}active{% endif %}" href="/knowledge-base">
+                        知识库
+                    </a>
+                </li>
+                <li>
+                    <a class="sidebar-link {% if request.endpoint == 'system.file_manage' %}active{% endif %}" href="/file-manage">
+                        文件
+                    </a>
+                </li>
+                <li>
+                    <a class="sidebar-link {% if request.endpoint == 'system.statistics' %}active{% endif %}" href="/statistics">
+                        统计
+                    </a>
+                </li>
+                <li>
+                    <a class="sidebar-link {% if request.endpoint == 'eval_bp.eval_page' %}active{% endif %}" href="/evaluation">
+                        评测
+                    </a>
+                </li>
+                <li>
+                    <a class="sidebar-link sidebar-link-icon {% if request.endpoint == 'system.settings' %}active{% endif %}" href="/settings" aria-label="设置">
+                        <i class="fas fa-cog"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="user-fab d-none d-md-flex">
+            <div class="user-dropdown dropdown">
+                <a class="user-fab-btn" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <img src="https://ui-avatars.com/api/?name={{ session.get('username', 'Admin') }}&background=5B4CFF&color=fff" class="rounded-circle movable-avatar-icon" width="34" height="34" loading="lazy" onerror="this.src='{{ url_for('static', filename='images/img.webp') }}'">
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="{{ url_for('account.profile') }}"><i class="fas fa-user me-2"></i> 个人资料</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item js-logout-link" href="{{ url_for('account.logout') }}"><i class="fas fa-sign-out-alt me-2"></i> 退出登录</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <nav class="navbar navbar-expand-lg app-navbar d-md-none">
+            <div class="container-fluid px-4">
+                <a class="navbar-brand" href="#">
+                    <span class="brand-icon me-2" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="9" class="brand-orbit"></circle>
+                            <path d="M7 8.8C8.3 7.3 10 6.5 12 6.5C15.6 6.5 18.5 9.4 18.5 13V16.5" class="brand-path"></path>
+                            <path d="M7.5 15.2C8.9 16.8 10.8 17.5 13 17.5C16.6 17.5 19.5 14.6 19.5 11V7.5" class="brand-path-soft"></path>
+                            <circle cx="7" cy="9" r="2.1" class="brand-node"></circle>
+                            <circle cx="17.2" cy="15" r="2.1" class="brand-node"></circle>
+                            <circle cx="12.2" cy="11.8" r="1.6" class="brand-core"></circle>
+                        </svg>
+                    </span>RAGCrawler
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="user-dropdown dropdown">
+                    <a class="user-fab-btn" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <img src="https://ui-avatars.com/api/?name={{ session.get('username', 'Admin') }}&background=5B4CFF&color=fff" class="rounded-circle movable-avatar-icon" width="32" height="32" loading="lazy" onerror="this.src='{{ url_for('static', filename='images/img.webp') }}'">
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{{ url_for('account.profile') }}"><i class="fas fa-user me-2"></i> 个人资料</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item js-logout-link" href="{{ url_for('account.logout') }}"><i class="fas fa-sign-out-alt me-2"></i> 退出登录</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        {% endif %}
+
+        <!-- Main Content -->
+        <main class="main-content page-enter {% if not show_nav %}ms-0 mt-0{% endif %}">
+            {% if show_nav %}
+            <nav class="app-breadcrumb" id="appBreadcrumb" aria-label="面包屑导航"></nav>
+            {% endif %}
+            {% block content %}{% endblock %}
+            
+            <footer class="mt-5 py-4 text-center text-muted border-top">
+                <small>RAGCrawler</small>
+            </footer>
+        </main>
+    </div>
+    <div id="appPageLoader" class="app-page-loader" aria-live="polite" aria-label="页面加载中">
+        <div class="app-page-loader-spinner"></div>
+    </div>
+
+    <!-- 脚本：Bootstrap依赖 -->
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.2/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+    <!-- 全局脚本：项目通用交互与工具函数 -->
+    <script src="{{ asset('js/shared/utils.js') }}"></script>
+    <script src="{{ asset('js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

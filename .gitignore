@@ -1,0 +1,61 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Environment files (contain API keys)
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Logs
+*.log
+
+# pytest
+.pytest_cache/
+
+# PDFs and crawled data
+data/crawled_papers/
+*.pdf
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Runtime data (user data, indexes, vector stores, reports)
+RAGCrawler/RAGCrawler/knowledge_qa_system/data/
+RAGCrawler/RAGCrawler/data/
+RAGCrawler/RAGCrawler/rag_storage/
+RAGCrawler/RAGCrawler/knowledge_qa_system/logs/
+
+# Backups and temp files
+*.bak
+*.part
+*.tmp
+
+# Personal interview prep notes
+面试亮点-RAGCrawler.md

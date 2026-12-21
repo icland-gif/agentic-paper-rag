@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+{% block title %}论文抓取 - 知识问答系统{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for("static", filename="css/pages/crawl.css") }}">
+{% endblock %}
+
+{% block content %}
+<section class="card extractor-page-card">
+  <div class="card-body">
+  <div class="extractor-toolbar">
+    <div>
+      <i class="fas fa-file-pdf text-primary me-2"></i>
+    </div>
+    <div class="extractor-toolbar-right">
+      <button class="btn btn-outline-primary btn-sm" id="btnOpenSpiderGenerator" title="AI自动生成爬虫引擎">
+        <i class="fas fa-magic me-1"></i> 生成引擎
+      </button>
+    </div>
+  </div>
+  <div id="extractorGrid" class="extractor-grid"></div>
+  <div id="taskList" class="task-zone" data-autosave-content="crawl_task_list"></div>
+  </div>
+</section>
+
+<div class="modal fade" id="extractorModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="extractorModalTitle">添加论文提取器</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="extractorForm">
+        <div class="modal-body">
+          <input type="hidden" id="editingExtractorId">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">提取器名称</label>
+              <input type="text" class="form-control" id="extractorName" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">下载篇数</label>
+              <input type="number" class="form-control" id="downloadCount" min="1" value="100" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label">领域</label>
+              <input type="text" class="form-control" id="domain" placeholder="例如：仿生材料" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label">关键词</label>
+              <div class="input-group">
+                <input type="text" class="form-control" id="keywordsInput" placeholder="多个关键词用逗号分隔" required>
+                <button type="button" class="btn btn-outline-secondary" id="btnOpenKeywordHistory">
+                  <i class="fas fa-clock-rotate-left me-1"></i>选择记录
+                </button>
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label">爬虫引擎（可多选）</label>
+              <div id="engineOptions" class="engine-grid"></div>
+            </div>
+            <div class="col-12">
+              <label class="form-label">存储位置</label>
+              <div class="input-group">
+                <input type="text" class="form-control" id="downloadDir" readonly placeholder="默认目录">
+                <button type="button" class="btn btn-outline-secondary" id="btnSelectFolder">
+                  <i class="fas fa-folder-open me-1"></i>选择
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-primary" id="saveExtractorBtn">保存提取器</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="extractorDetailModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="extractorDetailTitle">提取器详情</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="detailExtractorId">
+        <div class="detail-form-grid">
+          <div>
+            <label class="form-label">提取器名称</label>
+            <input type="text" class="form-control" id="detailName" required>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">领域</label>
+              <input type="text" class="form-control" id="detailDomainInput" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">下载篇数</label>
+              <input type="number" class="form-control" id="detailDownloadCountInput" min="1" required>
+            </div>
+          </div>
+          <div>
+            <label class="form-label">存储位置</label>
+            <input type="text" class="form-control" id="detailOutputDirInput" placeholder="默认目录">
+          </div>
+          <div>
+            <label class="form-label">爬虫引擎（可多选）</label>
+            <div id="detailEngineOptions" class="engine-grid"></div>
+          </div>
+          <div>
+            <label class="form-label">关键词</label>
+            <textarea class="form-control" id="detailKeywordsInput" rows="3" placeholder="多个关键词用逗号分隔"></textarea>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="detailUseProxyPool">
+            <label class="form-check-label" for="detailUseProxyPool">使用代理IP池</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="detailEnableDataCleaning">
+            <label class="form-check-label" for="detailEnableDataCleaning">启用数据清洗</label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">关闭</button>
+        <button type="button" class="btn btn-primary" id="btnSaveDetailExtractor">保存修改</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="spiderGeneratorModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-magic me-2"></i>AI 自动生成爬虫引擎</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+        <div class="row">
+          <div class="col-md-5">
+            <div class="mb-3">
+              <label class="form-label fw-bold">目标网站 URL</label>
+              <div class="input-group mb-2">
+                <input type="text" class="form-control" id="sgSiteUrl" placeholder="https://example.com">
+                <button class="btn btn-primary" type="button" id="btnAnalyzeSite">
+                  <i class="fas fa-search me-1"></i> 分析
+                </button>
+              </div>
+              <div class="form-text">输入学术网站URL，系统将自动分析并生成爬虫引擎</div>
+            </div>
+            <div id="sgAnalysisResult" class="d-none">
+              <div class="card">
+                <div class="card-body">
+                  <h6 class="card-title"><i class="fas fa-info-circle me-1"></i>分析结果</h6>
+                  <dl class="row mb-0 small">
+                    <dt class="col-5">网站名称</dt><dd class="col-7" id="sgSiteName">-</dd>
+                    <dt class="col-5">主机域名</dt><dd class="col-7" id="sgHost">-</dd>
+                    <dt class="col-5">建议引擎名</dt><dd class="col-7" id="sgEngineName">-</dd>
+                    <dt class="col-5">检测到API</dt><dd class="col-7" id="sgUsesApi">-</dd>
+                    <dt class="col-5">需要JS</dt><dd class="col-7" id="sgRequiresJs">-</dd>
+                    <dt class="col-5">特性</dt><dd class="col-7" id="sgFeatures">-</dd>
+                  </dl>
+                </div>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-bold">引擎名称</label>
+              <input type="text" class="form-control" id="sgEngineNameInput" placeholder="自动生成">
+            </div>
+            <div class="d-grid gap-2">
+              <button class="btn btn-success" id="btnGenerateCode" disabled>
+                <i class="fas fa-code me-1"></i> 生成爬虫代码
+              </button>
+            </div>
+            <div id="sgStatus" class="mt-2 small text-muted"></div>
+            <hr class="my-3">
+            <div class="mb-3">
+              <label class="form-label fw-bold"><i class="fas fa-play-circle me-1"></i>测试抓取</label>
+              <div class="input-group mb-2">
+                <input type="text" class="form-control" id="sgTestKeyword" placeholder="输入测试关键词，如: machine learning">
+                <button class="btn btn-warning" type="button" id="btnTestCrawl" disabled>
+                  <i class="fas fa-search me-1"></i> 测试
+                </button>
+              </div>
+              <div class="small text-muted">生成并保存引擎后，可用此功能测试抓取效果</div>
+            </div>
+            <div id="sgTestProgress" class="d-none mb-3">
+              <div class="d-flex align-items-center mb-2">
+                <div class="spinner-border spinner-border-sm text-warning me-2" role="status"></div>
+                <span id="sgTestProgressText" class="small">正在测试抓取...</span>
+              </div>
+              <div class="progress" style="height: 6px;">
+                <div id="sgTestProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-warning" role="progressbar" style="width: 0%"></div>
+              </div>
+            </div>
+            <div id="sgTestResult" class="d-none">
+              <div class="card border-warning">
+                <div class="card-body py-2">
+                  <h6 class="card-title mb-2"><i class="fas fa-clipboard-check me-1"></i>测试结果</h6>
+                  <dl class="row mb-0 small">
+                    <dt class="col-4">状态</dt><dd class="col-8" id="sgTestStatus">-</dd>
+                    <dt class="col-4">关键词</dt><dd class="col-8" id="sgTestKeywordResult">-</dd>
+                    <dt class="col-4">下载数量</dt><dd class="col-8" id="sgTestCount">-</dd>
+                    <dt class="col-4">总计发现</dt><dd class="col-8" id="sgTestTotal">-</dd>
+                  </dl>
+                  <div id="sgTestPapersList" class="mt-2 small"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-7">
+            <div class="mb-2 fw-bold"><i class="fas fa-code me-1"></i>生成的代码预览</div>
+            <textarea class="form-control font-monospace small" id="sgCodePreview" rows="12" readonly placeholder="生成的代码将显示在这里..."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+        <button type="button" class="btn btn-primary" id="btnSaveGeneratedEngine" disabled>
+          <i class="fas fa-save me-1"></i> 保存引擎
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="keywordHistoryModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">选择关键词记录</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="keywordHistoryList" class="keyword-history-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for("static", filename="js/pages/crawl.js") }}"></script>
+{% endblock %}

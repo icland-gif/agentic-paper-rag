@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}关键词提取 - 知识问答系统{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for("static", filename="css/pages/keywords.css") }}">
+{% endblock %}
+
+{% block content %}
+<div class="keywords-shell">
+    <div class="d-grid gap-3">
+        <section class="kw-card">
+            <div class="kw-card-body">
+
+                <form id="keywordExtractionForm">
+                    <div class="kw-form-row">
+                        <div>
+                            <label for="domain" class="form-label fw-semibold mb-1">研究领域 / 主题</label>
+                            <input name="key" type="text" class="form-control kw-input" id="domain" placeholder="" required>
+                        </div>
+                        <div>
+                            <label for="keywordCount" class="form-label fw-semibold mb-1">关键词数量</label>
+                            <select class="form-select kw-select" id="keywordCount">
+                                <option value="10">10 个关键词</option>
+                                <option value="15" selected>15 个关键词</option>
+                                <option value="20">20 个关键词</option>
+                                <option value="25">25 个关键词</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <label for="additionalContext" class="form-label fw-semibold mb-1">附加说明</label>
+                        <textarea class="form-control kw-textarea" id="additionalContext" placeholder=""></textarea>
+                    </div>
+                    <div class="kw-actions">
+                        <button type="submit" class="btn btn-primary kw-submit" id="extractButton">
+                            <i class="fas fa-play"></i>
+                        </button>
+                        <div class="kw-meta">支持中英文混合主题，结果可一键复制或保存</div>
+                    </div>
+                </form>
+            </div>
+        </section>
+        <section class="kw-card" id="resultsContainer" style="display: none;">
+            <div class="kw-card-body">
+                <div class="kw-result-head">
+                    <h5 class="kw-result-title"><i class="fas fa-list text-primary"></i>提取结果 <span class="kw-count-badge" id="resultCount">0 个</span></h5>
+                    <div class="kw-toolbar">
+                        <button id="saveKeywords" class="btn btn-sm btn-success"><i class="fas fa-save me-1"></i>保存</button>
+                        <button id="copyKeywords" class="btn btn-sm btn-info text-white"><i class="fas fa-copy me-1"></i>复制</button>
+                    </div>
+                </div>
+                <div id="keywordList" class="kw-list" data-autosave-content="keywords_list"></div>
+                <div id="rawText" class="text-muted small d-none" data-autosave-content="keywords_raw_text"></div>
+            </div>
+        </section>
+    </div>
+    <div class="d-grid gap-3">
+        <section class="kw-card">
+            <div class="kw-card-body">
+                <h5 class="kw-side-title"><i class="fas fa-lightbulb text-warning me-2"></i>使用建议</h5>
+                <div class="kw-tips">
+                    <div class="kw-tip">主题词尽量具体，可包含场景、对象与方法。</div>
+                    <div class="kw-tip">附加说明写入研究目标，可提升术语相关性。</div>
+                    <div class="kw-tip">建议提取后保存，后续可直接用于抓取任务。</div>
+                </div>
+            </div>
+        </section>
+        <section class="kw-card">
+            <div class="kw-card-body">
+                <h5 class="kw-side-title"><i class="fas fa-history text-primary me-2"></i>最近提取记录</h5>
+                <div id="historyList" class="kw-history-list">
+                    <div class="kw-empty" id="emptyHistory">
+                        <i class="fas fa-inbox d-block"></i>
+                        <div class="fw-semibold">暂无提取记录</div>
+                        <div class="small">提取后会自动记录最近历史</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<div class="position-fixed top-0 start-0 w-100 h-100 d-none justify-content-center align-items-center" id="loadingOverlay" style="background-color: rgba(255, 255, 255, 0.7); z-index: 2000; backdrop-filter: blur(5px);">
+    <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for("static", filename="js/pages/keywords.js") }}"></script>
+{% endblock %}

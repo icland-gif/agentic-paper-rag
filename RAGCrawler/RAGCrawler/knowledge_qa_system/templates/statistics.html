@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+
+{% block title %}统计分析 - 知识问答系统{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for("static", filename="css/pages/stats.css") }}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm stats-main-card">
+                <div class="card-header stats-main-header">
+                    <h4 class="stats-title"><i class="fas fa-chart-bar"></i></h4>
+                    <div class="stats-subtitle">汇总系统数据、趋势变化与核心指标</div>
+                </div>
+                <div class="card-body">
+                    <!-- 概览统计 -->
+                    <div class="row mb-4">
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <div class="card h-100 stats-summary-card">
+                                <div class="card-body text-center">
+                                    <div class="stats-summary-icon">
+                                        <i class="fas fa-file-alt fa-2x text-primary"></i>
+                                    </div>
+                                    <h3 class="text-primary fw-bold" id="totalPapers">-</h3>
+                                    <p class="text-muted mb-0">论文总数</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <div class="card h-100 stats-summary-card">
+                                <div class="card-body text-center">
+                                    <div class="stats-summary-icon">
+                                        <i class="fas fa-key fa-2x text-success"></i>
+                                    </div>
+                                    <h3 class="text-success fw-bold" id="totalKeywords">-</h3>
+                                    <p class="text-muted mb-0">关键词总数</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <div class="card h-100 stats-summary-card">
+                                <div class="card-body text-center">
+                                    <div class="stats-summary-icon">
+                                        <i class="fas fa-database fa-2x text-info"></i>
+                                    </div>
+                                    <h3 class="text-info fw-bold" id="knowledgeSize">-</h3>
+                                    <p class="text-muted mb-0">知识库大小</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <div class="card h-100 stats-summary-card">
+                                <div class="card-body text-center">
+                                    <div class="stats-summary-icon">
+                                        <i class="fas fa-comments fa-2x text-warning"></i>
+                                    </div>
+                                    <h3 class="text-warning fw-bold" id="qaCount">-</h3>
+                                    <p class="text-muted mb-0">问答次数</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- 论文发表趋势 -->
+                        <div class="col-lg-6 mb-4">
+                            <div class="card h-100 stats-chart-card">
+                                <div class="card-header">
+                                    <h5 class="mb-0"><i class="fas fa-line-chart me-2"></i>论文发表趋势</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div style="position: relative; height: 250px;">
+                                        <canvas id="paperTrendChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 关键词分布 -->
+                        <div class="col-lg-6 mb-4">
+                            <div class="card h-100 stats-chart-card">
+                                <div class="card-header">
+                                    <h5 class="mb-0"><i class="fas fa-pie-chart me-2"></i>热门关键词分布</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div style="position: relative; height: 250px;">
+                                        <canvas id="keywordChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 来源分布 -->
+                        <div class="col-lg-6 mb-4">
+                            <div class="card h-100 stats-chart-card">
+                                <div class="card-header">
+                                    <h5 class="mb-0"><i class="fas fa-globe me-2"></i>论文来源分布</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div style="position: relative; height: 250px;">
+                                        <canvas id="sourceChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 问答统计 -->
+                        <div class="col-lg-6 mb-4">
+                            <div class="card h-100 stats-chart-card">
+                                <div class="card-header">
+                                    <h5 class="mb-0"><i class="fas fa-area-chart me-2"></i>问答使用趋势</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div style="position: relative; height: 250px;">
+                                        <canvas id="qaChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 关键词覆盖率统计 -->
+                        <div class="col-lg-6 mb-4">
+                            <div class="card h-100 stats-chart-card">
+                                <div class="card-header">
+                                    <h5 class="mb-0"><i class="fas fa-bullseye me-2"></i>领域核心术语覆盖率</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div style="position: relative; height: 250px;">
+                                        <canvas id="coverageChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 爬虫模块爬取成功率 -->
+                        <div class="col-lg-6 mb-4">
+                            <div class="card h-100 stats-chart-card">
+                                <div class="card-header">
+                                    <h5 class="mb-0"><i class="fas fa-spider me-2"></i>爬虫任务成功率</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div style="position: relative; height: 250px;">
+                                        <canvas id="crawlerSuccessChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 爬虫高阶性能指标 -->
+                        <div class="col-lg-6 mb-4">
+                            <div class="card h-100 stats-chart-card">
+                                <div class="card-header">
+                                    <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>爬虫高阶性能指标</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div style="position: relative; height: 250px;">
+                                        <canvas id="advancedMetricsChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 详细数据表格 -->
+                    <div class="card stats-table-card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-table me-2"></i>详细统计信息</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0 table-fixed" id="statisticsTable">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th style="width: 30%;">统计项目</th>
+                                            <th style="width: 15%;">本周</th>
+                                            <th style="width: 15%;">本月</th>
+                                            <th style="width: 20%;">总计</th>
+                                            <th style="width: 20%;">增长率</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="statsTableBody">
+                                        <!-- Data will be populated by JS -->
+                                        <tr><td colspan="5" class="text-center text-muted p-3">加载中...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for("static", filename="js/pages/stats.js") }}"></script>
+{% endblock %}

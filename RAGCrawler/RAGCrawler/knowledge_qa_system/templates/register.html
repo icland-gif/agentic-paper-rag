@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}注册 - 领域信息抽取与知识问答系统{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+  <div class="col-md-6 col-lg-5 col-xl-4">
+    <div class="card border-0 shadow-lg">
+      <div class="card-body p-5">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold mb-2">创建账户</h2>
+            <p class="text-secondary">请填写以下信息注册新账户</p>
+        </div>
+        <form method="POST" action="/register" id="registerForm">
+          <div class="form-floating mb-3">
+            <input type="text" class="form-control" id="username" name="account" placeholder="用户名" required style="border-radius: var(--radius-s);">
+            <label for="username">用户名</label>
+            <div class="form-text small">用户名只能包含字母、数字和下划线，长度为3-20个字符</div>
+          </div>
+          <div class="form-floating mb-3">
+            <input type="password" class="form-control" id="password" name="password" placeholder="密码" required style="border-radius: var(--radius-s);">
+            <label for="password">密码</label>
+            <div class="password-strength mt-2" id="passwordStrength" style="height: 4px; border-radius: 2px; transition: all 0.3s;"></div>
+            <div class="password-feedback small mt-1 text-secondary" id="passwordFeedback"></div>
+            <div class="form-text small">密码长度至少为8个字符，包含字母、数字和特殊字符</div>
+          </div>
+          <div class="form-floating mb-3">
+            <input type="password" class="form-control" id="confirmPassword" name="confirm_password" placeholder="确认密码" required style="border-radius: var(--radius-s);">
+            <label for="confirmPassword">确认密码</label>
+            <div class="form-text small">请再次输入密码以确认</div>
+          </div>
+          <div class="form-check mb-4">
+            <input type="checkbox" class="form-check-input" id="agreeTerms" name="agree_terms" required>
+            <label class="form-check-label text-secondary small" for="agreeTerms">我同意<a href="#" class="text-decoration-none" style="color: var(--system-blue);">服务条款</a>和<a href="#" class="text-decoration-none" style="color: var(--system-blue);">隐私政策</a></label>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 py-3 fw-bold" id="registerButton" style="font-size: 1rem;">注册</button>
+        </form>
+        <div class="text-center mt-4 text-secondary">
+            已有账号? <a href="/login" class="text-decoration-none fw-bold" style="color: var(--system-blue);">立即登录</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const passwordInput = document.getElementById('password');
+    const confirmPasswordInput = document.getElementById('confirmPassword');
+    const passwordStrength = document.getElementById('passwordStrength');
+    const passwordFeedback = document.getElementById('passwordFeedback');
+    const registerForm = document.getElementById('registerForm');
+
+    function evaluatePasswordStrength(pwd) {
+      let score = 0;
+      if (pwd.length >= 8) score += 1;
+      if (/[A-Z]/.test(pwd)) score += 1;
+      if (/[a-z]/.test(pwd)) score += 1;
+      if (/\d/.test(pwd)) score += 1;
+      if (/[^A-Za-z\d]/.test(pwd)) score += 1;
+      return score;
+    }
+
+    passwordInput.addEventListener('input', function() {
+      const val = this.value;
+      if (!val) {
+          passwordStrength.style.width = '0%';
+          passwordFeedback.textContent = '';
+          return;
+      }
+      const score = evaluatePasswordStrength(val);
+      const colors = ['#dc3545', '#fd7e14', '#ffc107', '#0d6efd', '#198754'];
+      passwordStrength.style.backgroundColor = colors[Math.max(0, score - 1)];
+      passwordStrength.style.width = (Math.max(1, score) / 5 * 100) + '%';
+      
+      let feedbackText = '';
+      if (score < 2) feedbackText = '密码强度：弱';
+      else if (score < 4) feedbackText = '密码强度：中等';
+      else feedbackText = '密码强度：强';
+      
+      passwordFeedback.textContent = feedbackText;
+      passwordFeedback.style.color = colors[Math.max(0, score - 1)];
+    });
+
+    registerForm.addEventListener('submit', function(e) {
+      if (passwordInput.value !== confirmPasswordInput.value) {
+        e.preventDefault();
+        confirmPasswordInput.setCustomValidity('两次输入的密码不一致');
+        if (window.AppUtils && typeof AppUtils.showError === 'function') {
+          AppUtils.showError('两次输入的密码不一致');
+        } else if (window.AppUtils && typeof AppUtils.showAlert === 'function') {
+          AppUtils.showAlert('两次输入的密码不一致');
+        } else {
+          alert('两次输入的密码不一致');
+        }
+        confirmPasswordInput.focus();
+      } else {
+        confirmPasswordInput.setCustomValidity('');
+      }
+    });
+    confirmPasswordInput.addEventListener('input', function() {
+      this.setCustomValidity(passwordInput.value !== this.value ? '两次输入的密码不一致' : '');
+    });
+  });
+</script>
+{% endblock %}

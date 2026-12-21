@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% block title %}关键词管理 - 知识问答系统{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for("static", filename="css/pages/kw_manage.css") }}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="kb-toolbar">
+                        <div class="kb-toolbar-left">
+                            <i class="fas fa-tags me-2 text-primary"></i>
+                        </div>
+                        <div class="kb-toolbar-right">
+                            <label class="kb-search mb-0">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="domainSearchInput" placeholder="搜索领域名称">
+                            </label>
+                            <div class="combo-button">
+
+                                <div class="combo-button-dropdown">
+                                    <button class="combo-button-item" data-action="refresh">
+                                        <i class="combo-button-icon fas fa-sync-alt"></i>
+                                        <span>刷新列表</span>
+                                    </button>
+                                    <button class="combo-button-item" data-action="export">
+                                        <i class="combo-button-icon fas fa-download"></i>
+                                        <span>导出关键词</span>
+                                    </button>
+                                    <button class="combo-button-item" data-action="clear">
+                                        <i class="combo-button-icon fas fa-trash-alt"></i>
+                                        <span>清空全部记录</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="domainCardGrid" class="kb-grid">
+                        <div class="text-center text-muted py-5 w-100">
+                            <i class="fas fa-spinner fa-spin fa-2x mb-3 text-secondary"></i>
+                            <p>加载中...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="km-domain-modal" id="domainRecordsModal">
+    <div class="km-domain-modal-content">
+        <div class="km-domain-modal-header">
+            <h5 class="mb-0" id="domainModalTitle">领域记录</h5>
+            <button type="button" class="btn-close" onclick="closeDomainModal()" aria-label="Close"></button>
+        </div>
+        <div class="km-domain-modal-body">
+            <div id="domainRecordsBody"></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-mask" id="renameModal">
+    <div class="modal-box rename-modal">
+        <div class="modal-header">
+            <span><i class="fas fa-edit me-2 text-primary"></i>修改记录名称</span>
+            <button type="button" class="btn-close" onclick="closeRenameModal()" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+            <div class="mb-3">
+                <label class="form-label">新名称</label>
+                <input type="text" class="form-control" id="renameInput" placeholder="请输入新的名称">
+            </div>
+            <div class="text-muted small" id="renameHint"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="renameCancel">取消</button>
+            <button class="btn btn-primary" id="renameSave">保存</button>
+        </div>
+    </div>
+</div>
+
+    <!-- 自定义组合模态窗口 -->
+    <div class="modal-mask" id="customComboModal">
+        <div class="modal-box" style="width: 720px; max-width: 95vw;">
+            <div class="modal-header">
+                <span><i class="fas fa-layer-group me-2 text-primary"></i>自定义关键词组合</span>
+                <button type="button" class="btn-close" onclick="closeComboModal()" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-7 border-end">
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">可用关键词 (拖拽排序)</label>
+                            <div class="bg-light p-3 rounded border" id="keywordList" style="min-height: 120px; max-height: 200px; overflow-y: auto;">
+                                <!-- 关键词列表将通过JS动态生成 -->
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">逻辑运算符</label>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <button class="btn btn-sm btn-outline-secondary operator-btn" data-op="AND">AND</button>
+                                <button class="btn btn-sm btn-outline-secondary operator-btn" data-op="OR">OR</button>
+                                <button class="btn btn-sm btn-outline-secondary operator-btn" data-op="NOT">NOT</button>
+                                <button class="btn btn-sm btn-outline-secondary operator-btn" data-op="(">(</button>
+                                <button class="btn btn-sm btn-outline-secondary operator-btn" data-op=")">)</button>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">组合表达式</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="comboExpression" placeholder="点击关键词和运算符构建">
+                                <button class="btn btn-outline-secondary" id="undoExpression" title="撤销上一步">
+                                    <i class="fas fa-undo"></i>
+                                </button>
+                                <button class="btn btn-outline-secondary" id="clearExpression" title="清空表达式">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">保存表达式</label>
+                            <div class="input-group mb-2">
+                                <input type="text" class="form-control form-control-sm" id="saveExpressionName" placeholder="名称">
+                                <button class="btn btn-sm btn-outline-secondary" id="saveExpression">保存</button>
+                            </div>
+                            <div class="bg-light p-2 rounded border" id="savedExpressions" style="min-height: 100px; max-height: 150px; overflow-y: auto;">
+                                <!-- 已保存的表达式 -->
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">状态</label>
+                            <div class="p-2 rounded border small" id="previewResult" style="min-height: 40px;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-danger small mt-2" id="comboHint"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="comboCancel">取消</button>
+                <button class="btn btn-primary" id="comboApply">应用组合</button>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+{% block scripts %}
+<script>window.__initialRecords = {{ records|tojson|safe }};</script>
+<script src="{{ url_for("static", filename="js/pages/kw_manage.js") }}"></script>
+{% endblock %}

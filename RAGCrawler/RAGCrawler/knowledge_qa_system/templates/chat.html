@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}智能对话 - 知识问答系统{% endblock %}
+
+{% block head %}
+<link href="https://cdn.bootcdn.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for("static", filename="css/pages/chat.css") }}">
+{% endblock %}
+
+{% block content %}
+<div class="chat-shell">
+        <aside class="chat-card chat-sidebar">
+            <!-- 顶部留白 -->
+            <div style="height: 16px;"></div>
+
+            <div class="chat-list-wrap" id="chatListContainer">
+                <div class="list-group list-group-flush" id="chatList">
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-spinner fa-spin"></i> 加载中...
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部新建对话按钮 -->
+            <div style="padding: 14px;">
+                <button class="btn btn-primary w-100" onclick="showNewChatModal()">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+        </aside>
+
+        <section class="chat-card chat-main">
+            <div class="chat-main-header d-flex justify-content-between align-items-center" id="chatHeader">
+                <div>
+                    <h5 class="mb-0" id="currentChatTitle">选择或新建对话</h5>
+                    <small class="text-muted" id="currentChatMeta"></small>
+                </div>
+                <div>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="showChatSettings()">
+                        <i class="fas fa-cog"></i> 设置
+                    </button>
+                    <button class="btn btn-outline-danger btn-sm ms-2" onclick="deleteCurrentChat()">
+                        <i class="fas fa-trash"></i> 删除对话
+                    </button>
+                </div>
+            </div>
+
+
+            <div id="chatMessages"></div>
+
+            <div id="chatInputArea">
+                <div class="input-group chat-input-group">
+                    <textarea class="form-control" id="messageInput" rows="2" placeholder="请输入您的问题..."></textarea>
+                    <button class="btn btn-primary" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i> 发送
+                    </button>
+                </div>
+                <div class="form-text text-end">按 Enter 发送，Shift + Enter 换行</div>
+            </div>
+        </section>
+</div>
+
+<!-- New Chat Modal -->
+<div class="modal fade" id="newChatModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">新建对话</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Step 1: Title -->
+                <div id="step1">
+                    <div class="mb-3">
+                        <label for="newChatTitle" class="form-label">对话标题</label>
+                        <input type="text" class="form-control" id="newChatTitle" placeholder="给对话起个名字">
+                    </div>
+                    <div class="text-end">
+                        <button class="btn btn-primary" onclick="goToStep2()">下一步 <i class="fas fa-arrow-right"></i></button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Select KB -->
+                <div id="step2" style="display: none;">
+                    <div class="mb-3">
+                        <label class="form-label">选择知识库</label>
+                        <div id="kbSelectionList" class="list-group" style="max-height: 300px; overflow-y: auto;">
+                            <!-- KBs loaded via JS -->
+                            <div class="text-center text-muted">加载知识库...</div>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <button class="btn btn-secondary" onclick="goToStep1()"><i class="fas fa-arrow-left"></i> 上一步</button>
+                        <button class="btn btn-success" onclick="createNewChat()">创建对话 <i class="fas fa-check"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chat Settings Modal (Reuse for editing) -->
+<div class="modal fade" id="chatSettingsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">对话设置</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="settingsPrompt" class="form-label">提示词 (Assistant Description)</label>
+                    <textarea class="form-control" id="settingsPrompt" rows="3" placeholder="输入提示词，定义助手行为..."></textarea>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="settingsThreshold" class="form-label">相似度阈值 (0-1)</label>
+                        <input type="number" class="form-control" id="settingsThreshold" step="0.1" min="0" max="1" value="0.2">
+                        <div class="form-text">越低越容易召回，但可能不相关</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="settingsTopN" class="form-label">引用数 (Top N)</label>
+                        <input type="number" class="form-control" id="settingsTopN" min="1" max="20" value="8">
+                        <div class="form-text">参考文档片段数量</div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">关联知识库</label>
+                    <div id="settingsKbList" class="list-group" style="max-height: 300px; overflow-y: auto;">
+                        <!-- KBs loaded via JS -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" onclick="saveChatSettings()">保存更改</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.bootcdn.net/ajax/libs/marked/12.0.0/marked.min.js"></script>
+<script src="https://cdn.bootcdn.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>window.CHAT_RUNTIME_CONFIG = {{ (chat_runtime_config or {}) | tojson }};</script>
+<script src="{{ url_for("static", filename="js/pages/chat.js") }}"></script>
+{% endblock %}

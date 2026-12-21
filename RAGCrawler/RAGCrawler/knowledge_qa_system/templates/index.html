@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}主页 - RAGCrawler{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for("static", filename="css/pages/dashboard.css") }}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <section class="dashboard-hero">
+        <h1 class="dashboard-title">欢迎来到 RAGCrawler</h1>
+    </section>
+
+    <section class="panel-block">
+        <div class="panel-head">
+            <h2 class="panel-title"><i class="fas fa-database text-primary"></i>知识库</h2>
+            <a href="/knowledge-base" class="btn btn-sm btn-light">查看全部</a>
+        </div>
+        <div class="panel-body">
+            <div class="quick-grid" id="kbQuickGrid">
+                <div class="quick-card d-flex align-items-center justify-content-center text-muted">加载中...</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel-block">
+        <div class="panel-head">
+            <h2 class="panel-title"><i class="fas fa-comments text-primary"></i>聊天</h2>
+            <a href="/chat" class="btn btn-sm btn-light">进入聊天</a>
+        </div>
+        <div class="panel-body">
+            <div class="quick-grid" id="chatQuickGrid">
+                <div class="quick-card d-flex align-items-center justify-content-center text-muted">加载中...</div>
+            </div>
+        </div>
+    </section>
+
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for("static", filename="js/pages/dashboard.js") }}"></script>
+{% endblock %}

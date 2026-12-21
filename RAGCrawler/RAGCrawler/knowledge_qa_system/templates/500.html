@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}服务器错误 - 知识问答系统{% endblock %}
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 60vh;">
+    <div class="col-md-8 col-lg-6">
+        <div class="text-center">
+            <div class="mb-4 text-danger opacity-50">
+                <i class="fas fa-exclamation-circle fa-8x"></i>
+            </div>
+            <h1 class="display-4 fw-bold mb-3 text-danger">500</h1>
+            <h2 class="h4 text-secondary mb-4">服务器处理请求时出现错误</h2>
+            <p class="text-muted mb-4">请稍后重试或联系管理员。错误已记录，我们将尽快修复。</p>
+            
+            <div class="d-flex justify-content-center gap-3 mb-5">
+                <a href="/index" class="btn btn-primary px-4 py-2">
+                    <i class="fas fa-home me-2"></i>返回首页
+                </a>
+                <a href="javascript:location.reload()" class="btn btn-light px-4 py-2 border">
+                    <i class="fas fa-redo me-2"></i>刷新页面
+                </a>
+            </div>
+            
+            <div class="small text-muted bg-light p-2 rounded d-inline-block">
+                日志位置：logs/app.log
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

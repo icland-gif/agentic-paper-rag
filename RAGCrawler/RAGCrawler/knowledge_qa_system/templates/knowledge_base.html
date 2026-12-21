@@ -1,0 +1,279 @@
+{% extends 'base.html' %}
+
+{% block title %}知识库管理 - 知识问答系统{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for("static", filename="css/pages/kb.css") }}">
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="kb-toolbar">
+                        <div class="kb-toolbar-left">
+                            <i class="fas fa-database me-2 text-primary"></i>
+                        </div>
+                        <div class="kb-toolbar-right">
+                            <label class="kb-search mb-0">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="kbSearchInput" placeholder="搜索知识库名称">
+                            </label>
+                            <div class="kb-batch-actions">
+                                <div class="form-check mb-0">
+                                    <input class="form-check-input" type="checkbox" id="selectAllKbs" onchange="toggleSelectAllKbs()">
+                                    <label class="form-check-label small" for="selectAllKbs">全选</label>
+                                </div>
+                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="openBatchUploadModal()">
+                                    <i class="fas fa-cloud-upload-alt me-1"></i>批量上传
+                                </button>
+                                <button type="button" class="btn btn-outline-info btn-sm" onclick="triggerKbImport()">
+                                    <i class="fas fa-file-import me-1"></i>导入
+                                </button>
+                                <button type="button" class="btn btn-outline-success btn-sm" id="exportSelectedKbsBtn" onclick="exportSelectedKbs()" disabled>
+                                    <i class="fas fa-file-export me-1"></i>导出选中
+                                </button>
+                                <button type="button" class="btn btn-outline-danger btn-sm" id="deleteSelectedKbsBtn" onclick="deleteSelectedKbs()" disabled>
+                                    <i class="fas fa-trash me-1"></i>批量删除
+                                </button>
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="openKbCreateModal()">
+                                <i class="fas fa-plus me-1"></i>创建知识库
+                            </button>
+                        </div>
+                    </div>
+                    <div id="knowledgeCardGrid" class="kb-grid">
+                        <div class="text-center text-muted py-5 w-100">
+                            <i class="fas fa-spinner fa-spin fa-2x mb-3 text-secondary"></i>
+                            <p>加载中...</p>
+                        </div>
+                    </div>
+                    <div id="kbLoadMoreSentinel" style="height: 1px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="kbCreateModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-upload me-2"></i>创建知识库</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="kbName" class="form-label">知识库名称 <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="kbName" placeholder="请输入知识库名称（如：仿生材料知识库）">
+                </div>
+                <div class="mb-3">
+                    <label for="crawledFiles" class="form-label">选择已爬取文件（支持多选）</label>
+                    <select class="form-control mb-2" id="crawledFiles" multiple size="6">
+                        <option value="">加载中...</option>
+                    </select>
+                    <div class="form-text">可按住 Ctrl 或 Shift 选择多个目录</div>
+                </div>
+                <div class="mb-3">
+                    <input type="file" class="form-control" id="knowledgeFile" multiple accept=".pdf,.doc,.docx,.txt">
+                    <div class="form-text">也可以直接上传新文件</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+                <button class="btn btn-primary" onclick="uploadKnowledgeFiles()">
+                    <i class="fas fa-cloud-upload-alt me-1"></i>开始上传
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 知识库详情模态框 -->
+<div class="modal fade" id="kbDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-folder-open me-2"></i>
+                    <span id="modalKbName">知识库详情</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="kb-doc-toolbar">
+                    <div class="text-muted small" id="modalDocCount">加载中...</div>
+                    <div class="kb-doc-actions">
+                        <button class="btn btn-outline-secondary btn-sm" onclick="openKbVersionModal()">
+                            <i class="fas fa-code-branch"></i> 版本
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="openKbHistoryModal()">
+                            <i class="fas fa-history"></i> 历史
+                        </button>
+                        <button class="btn btn-outline-primary btn-sm" onclick="refreshKbDocs()">
+                            <i class="fas fa-sync-alt"></i> 刷新
+                        </button>
+                        <button class="btn btn-outline-success btn-sm" onclick="enableSelectedDocs()">
+                            <i class="fas fa-toggle-on"></i> 批量启用
+                        </button>
+                        <button class="btn btn-outline-warning btn-sm" onclick="disableSelectedDocs()">
+                            <i class="fas fa-toggle-off"></i> 批量禁用
+                        </button>
+                        <button class="btn btn-primary btn-sm" onclick="parseSelectedDocs()">
+                            <i class="fas fa-play"></i> 解析选中
+                        </button>
+                        <div class="d-flex align-items-center gap-1">
+                            <span class="text-muted small">定时</span>
+                            <input id="parseScheduleInterval" type="number" class="form-control form-control-sm" min="1" step="1" value="1" style="width:72px;">
+                            <span class="text-muted small">分钟 /</span>
+                            <input id="parseScheduleBatchSize" type="number" class="form-control form-control-sm" min="1" step="1" value="4" style="width:68px;">
+                            <span class="text-muted small">篇</span>
+                            <button class="btn btn-outline-success btn-sm" onclick="startParseSchedule()">
+                                <i class="fas fa-clock"></i> 启动
+                            </button>
+                            <button class="btn btn-outline-secondary btn-sm" onclick="stopParseSchedule()">
+                                <i class="fas fa-stop"></i> 停止
+                            </button>
+                        </div>
+                        <button class="btn btn-outline-danger btn-sm" onclick="deleteSelectedDocs()">
+                            <i class="fas fa-trash"></i> 批量删除
+                        </button>
+                    </div>
+                </div>
+                <div class="text-muted small mt-1" id="parseScheduleStatusText">定时解析未开启</div>
+                <div class="kb-doc-list-wrap">
+                    <div class="kb-doc-list-header">
+                        <div><input type="checkbox" class="form-check-input" id="selectAllDocs" onchange="toggleSelectAllDocs()"></div>
+                        <div>文档名称</div>
+                        <div>类型</div>
+                        <div>大小</div>
+                        <div>解析进度</div>
+                        <div>启用</div>
+                        <div>更新时间</div>
+                        <div>操作</div>
+                    </div>
+                    <div class="kb-doc-list-body" id="docListBody">
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-2" id="docPaginationBar">
+                    <div class="small text-muted" id="docPaginationText">第 1 / 1 页</div>
+                    <div class="btn-group btn-group-sm" role="group" aria-label="文档分页">
+                        <button type="button" class="btn btn-outline-secondary" id="docPrevPageBtn" onclick="changeDocPage(-1)">上一页</button>
+                        <button type="button" class="btn btn-outline-secondary" id="docNextPageBtn" onclick="changeDocPage(1)">下一页</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="kbRenameModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-pen me-2"></i>重命名知识库</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <label for="kbRenameInput" class="form-label">新的知识库名称</label>
+                <input type="text" class="form-control" id="kbRenameInput" placeholder="请输入新的知识库名称">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" id="kbRenameSubmitBtn" onclick="submitRenameKnowledgeBase()">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="kbBatchUploadModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-cloud-upload-alt me-2"></i>批量上传到选中知识库</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3 text-muted small" id="batchUploadTargetText">已选择 0 个知识库</div>
+                <div class="mb-3">
+                    <label for="batchCrawledFiles" class="form-label">选择已爬取目录（支持多选）</label>
+                    <select class="form-control mb-2" id="batchCrawledFiles" multiple size="6">
+                        <option value="">加载中...</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <input type="file" class="form-control" id="batchKnowledgeFile" multiple accept=".pdf,.doc,.docx,.txt,.md">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" onclick="submitBatchUpload()">开始批量上传</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<input type="file" id="kbImportFileInput" accept=".zip" style="display:none" onchange="importKnowledgeBaseFromFile(this)">
+
+<div class="modal fade" id="kbHistoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-history me-2"></i><span id="kbHistoryTitle">知识库历史记录</span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="text-muted small" id="kbHistorySummary">加载中...</div>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="refreshKbHistory()">刷新</button>
+                </div>
+                <div id="kbHistoryList" class="small text-muted">加载中...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="kbVersionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-code-branch me-2"></i><span id="kbVersionTitle">知识库版本</span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="text-muted small" id="kbVersionSummary">加载中...</div>
+                    <div class="d-flex align-items-center gap-2">
+                        <input type="text" class="form-control form-control-sm" id="kbVersionLabelInput" placeholder="快照标签（可选）" style="width:180px;">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="createKbVersionSnapshot()">
+                            <i class="fas fa-camera me-1"></i>创建快照
+                        </button>
+                    </div>
+                </div>
+                <div id="kbVersionList" class="small text-muted">加载中...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="pdfPreviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered pdf-preview-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="pdfPreviewTitle">PDF预览</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-2">
+                <iframe id="pdfPreviewFrame" class="pdf-preview-frame"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/services/knowledge_base_service.js', v='20260321') }}"></script>
+<script src="{{ url_for("static", filename="js/pages/kb.js") }}"></script>
+{% endblock %}

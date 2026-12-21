@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}页面未找到 - 知识问答系统{% endblock %}
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 60vh;">
+    <div class="col-md-8 col-lg-6">
+        <div class="text-center">
+            <div class="mb-4 text-muted opacity-25">
+                <i class="fas fa-search fa-8x"></i>
+            </div>
+            <h1 class="display-4 fw-bold mb-3">404</h1>
+            <h2 class="h4 text-secondary mb-4">抱歉，您访问的页面不存在或已被移动</h2>
+            
+            <div class="d-flex justify-content-center gap-3 mb-5">
+                <a href="/index" class="btn btn-primary px-4 py-2">
+                    <i class="fas fa-home me-2"></i>返回首页
+                </a>
+            </div>
+            
+            <div class="small text-muted">
+                如果问题持续出现，请联系管理员或检查路由配置。
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
