@@ -21,6 +21,7 @@
 ## 系统架构
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'background':'#ffffff','primaryColor':'#ffffff','primaryTextColor':'#1f2328','primaryBorderColor':'#57606a','lineColor':'#57606a','secondaryColor':'#f6f8fa','tertiaryColor':'#ffffff','clusterBkg':'#f6f8fa','clusterBorder':'#8c959f','edgeLabelBackground':'#ffffff','fontFamily':'-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif','fontSize':'14px'}}}%%
 flowchart TB
     subgraph UI["前端（Jinja2 + 原生 ES 模块）"]
         P["问答 / 爬取 / 知识库 / 评估 / 设置"]
@@ -50,6 +51,14 @@ flowchart TB
 
     UI --> API --> BIZ
     BIZ --> ENGINE --> STORE
+
+    classDef node fill:#ffffff,stroke:#57606a,color:#1f2328,stroke-width:1px;
+    class P,R,C,KB,QA,MR,LG,PG,QD,GX,FS node;
+    style UI fill:#f6f8fa,stroke:#8c959f,stroke-width:1px
+    style API fill:#f6f8fa,stroke:#8c959f,stroke-width:1px
+    style BIZ fill:#f6f8fa,stroke:#8c959f,stroke-width:1px
+    style ENGINE fill:#f6f8fa,stroke:#8c959f,stroke-width:1px
+    style STORE fill:#f6f8fa,stroke:#8c959f,stroke-width:1px
 ```
 
 ### 问答链路一图流
