@@ -7,16 +7,12 @@
 ## 功能特性
 
 - **多源论文爬取**：内置 MDPI / Nature / Europe PMC / RSC / 言语障碍专题等爬虫引擎，支持多引擎并行、任务暂停/恢复/停止、SSE 实时进度
-- **反爬对抗**：UA 轮换、随机请求间隔、退避重试、封锁页识别、PDF 魔数校验、requests → Selenium 三级降级
-- **站点自动适配**：分析目标站搜索表单与分页结构，按模板生成新爬虫引擎并自动注册
 - **知识库管理**：从已爬取目录导入或直接上传 PDF/DOC/DOCX/TXT，文档级启用/禁用，在线预览
-- **图增强 RAG**：基于 MiniRAG 的向量检索 + 知识图谱两跳扩展，naive / light / mini 三种模式
 - **混合检索**：BM25 + 稠密向量 + Chunk 关键词三路 Min-Max 归一化加权融合（0.7/0.3/0.15），可选 BGE-Reranker 精排
 - **查询改写**：历史补全、查询分解、HyDE 三种策略自动路由
 - **Agentic RAG 四阶段**：QueryRouter → ReAct Agent（LangGraph）→ 答案忠实性校验 → 多智能体协作（Supervisor + Methodologist/ExperimentAnalyst/Theorist + Critic）
 - **流式问答**：SSE 逐 token 输出，多会话管理，引用溯源，回答重新生成、历史回滚
 - **RAGAS 评估**：faithfulness、answer relevancy、context precision/recall、answer correctness 五指标量化评估
-- **运维能力**：模型与供应商在线配置、日志查看、缓存指标、统计看板
 
 ## 系统架构
 
