@@ -138,7 +138,7 @@ cp .env.example .env
 # 编辑 .env，填入你的 API Key、数据库连接等
 ```
 
-完整配置项说明见 [用户手册 · 第 6 章](docs/用户手册.md#6-配置参考)。
+完整配置项说明见 [用户手册 · 第 6 章](用户手册.md#6-配置参考)。
 
 ### 启动
 
@@ -164,7 +164,7 @@ pytest tests/ -v
 4. **智能问答**：新建会话并绑定知识库，提问并查看带引用的回答
 5. **量化评估**：准备带 ground_truth 的测试题，运行 RAGAS 评估并查看报告
 
-详细步骤与界面说明见 [用户手册](docs/用户手册.md)。
+详细步骤与界面说明见 [用户手册](用户手册.md)。
 
 ## 项目结构
 
@@ -172,8 +172,7 @@ pytest tests/ -v
 .
 ├── README.md
 ├── CLAUDE.md                       # 面向 AI 助手的项目说明
-├── docs/
-│   └── 用户手册.md
+├── 用户手册.md
 └── app/
     ├── crawler_module/             # 爬虫模块（spiders / 编排 / 调度 / 引擎注册）
     ├── knowledge_qa_system/        # Flask 主应用（api / utils / evaluation / templates / static / tests）
@@ -183,14 +182,14 @@ pytest tests/ -v
 
 ## 界面预览
 
-> 截图占位：建议将截图放入 `docs/screenshots/` 后替换下表路径
+> 截图占位：建议将截图放入仓库根目录 `screenshots/` 后替换下表路径
 
 | 页面 | 说明 | 截图 |
 |------|------|------|
-| 智能问答 | 流式回答 + 引用来源 | `docs/screenshots/chat.png` |
-| 论文爬取 | 多引擎并行 + 实时进度 | `docs/screenshots/crawl.png` |
-| 知识库管理 | 文档启停与预览 | `docs/screenshots/kb.png` |
-| RAGAS 评估 | 五指标报告 | `docs/screenshots/eval.png` |
+| 智能问答 | 流式回答 + 引用来源 | `screenshots/chat.png` |
+| 论文爬取 | 多引擎并行 + 实时进度 | `screenshots/crawl.png` |
+| 知识库管理 | 文档启停与预览 | `screenshots/kb.png` |
+| RAGAS 评估 | 五指标报告 | `screenshots/eval.png` |
 
 ## 评测指标
 
@@ -208,7 +207,7 @@ pytest tests/ -v
 
 ## 文档
 
-- [用户手册](docs/用户手册.md)：系统架构、功能详解、使用方法、配置参考、FAQ
+- [用户手册](用户手册.md)：系统架构、功能详解、使用方法、配置参考、FAQ
 - 接口与路由速查：用户手册第 8 章附录
 
 ## 致谢
